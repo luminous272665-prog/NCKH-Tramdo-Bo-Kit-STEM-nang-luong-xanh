@@ -152,7 +152,6 @@
                     <h2 class="text-base sm:text-lg font-bold text-coffee-dark">
                         PHẦN 1. NHẬP SỐ LIỆU ĐO ĐƯỢC
                     </h2>
-                    
                 </div>
                 <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
                     <span id="autosave-status" class="text-[11px] font-mono text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-200">
@@ -164,7 +163,6 @@
                 </div>
             </div>
 
-            <!-- Ghi chú tên mẫu / đợt đo -->
             <div class="paper-card rounded-xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                 <div class="flex items-center gap-2 text-xs font-bold text-coffee-medium shrink-0">
                     <i class="fa-solid fa-tag text-copper"></i>
@@ -284,9 +282,6 @@
             </div>
         </section>
 
-        
-
-        <!-- KHỐI LỊCH SỬ ĐO ĐẠC -->
         <section class="paper-card rounded-2xl p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-coffee-border/70 pb-3">
                 <div class="flex items-center gap-2.5">
@@ -398,9 +393,7 @@
                     const now = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                     el.innerHTML = `<i class="fa-solid fa-cloud-arrow-up mr-1"></i>Đã lưu ${now}`;
                 }
-            } catch (e) {
-                // Bỏ qua nếu trình duyệt chặn localStorage
-            }
+            } catch (e) {}
         }
 
         function loadAutosave() {
@@ -422,9 +415,7 @@
                 if (typeof parsed.note === 'string') {
                     sessionNote = parsed.note;
                 }
-            } catch (e) {
-                // Bỏ qua nếu dữ liệu lỗi
-            }
+            } catch (e) {}
         }
 
         function loadHistoryFromStorage() {
@@ -625,128 +616,85 @@
                 card.className = 'trial-card rounded-2xl p-4 flex flex-col justify-between space-y-3.5';
                 card.innerHTML = `
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between pb-2 border-b border-coffee-border/70">
-                            <div class="flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-lg bg-coffee-dark text-amber-100 font-mono text-xs font-bold flex items-center justify-center">
-                                    ${trial.index}
-                                </span>
-                                <span class="font-bold text-sm text-coffee-dark">Lần ${trial.index}</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span id="trial-badge-${idx}"></span>
-                                <button type="button" onclick="clearSingleTrial(${idx})" title="Xóa Lần ${trial.index}"
-                                        class="text-stone-400 hover:text-red-600 p-1 rounded-lg transition cursor-pointer">
-                                    <i class="fa-solid fa-xmark text-xs"></i>
-                                </button>
-                            </div>
+                        <div class="flex items-center justify-between border-b border-coffee-border/60 pb-2">
+                            <span class="text-xs font-bold font-mono uppercase tracking-wide text-coffee-dark">
+                                <i class="fa-solid fa-vial text-copper mr-1"></i>Lần đo #${idx + 1}
+                            </span>
+                            <span id="trial-badge-${idx}"></span>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-bold text-coffee-medium mb-1">Suất điện động (E)</label>
-                            <div class="flex rounded-xl border border-coffee-border bg-white overflow-hidden focus-within:border-copper focus-within:ring-2 focus-within:ring-copper/20">
-                                <input id="input-E-${idx}" type="text" inputmode="decimal" autocomplete="off" placeholder="VD: 0.92"
-                                       class="w-full px-2.5 py-1.5 text-sm font-mono text-coffee-dark bg-transparent outline-none">
-                                <select id="unit-E-${idx}" class="bg-cream-base border-l border-coffee-border px-2 text-xs font-mono font-semibold text-coffee-medium outline-none cursor-pointer">
-                                    <option value="V">V</option>
-                                    <option value="mV">mV</option>
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="input-E-${idx}" class="text-xs font-semibold text-coffee-medium">Suất điện động (E)</label>
+                                <select id="unit-E-${idx}" onchange="handleUnitChange(${idx}, 'EUnit', this.value)"
+                                        class="text-[11px] font-mono bg-cream-base border border-coffee-border rounded px-1.5 py-0.5 text-coffee-dark outline-none focus:border-copper">
+                                    <option value="V" ${trial.EUnit === 'V' ? 'selected' : ''}>V</option>
+                                    <option value="mV" ${trial.EUnit === 'mV' ? 'selected' : ''}>mV</option>
                                 </select>
                             </div>
+                            <input id="input-E-${idx}" type="text" inputmode="decimal" value="${trial.E}" placeholder="VD: 0,92"
+                                   oninput="handleValueInput(${idx}, 'E', this.value)"
+                                   class="w-full px-3 py-1.5 rounded-xl border border-coffee-border bg-white font-mono text-sm text-coffee-dark outline-none focus:border-copper focus:ring-2 focus:ring-copper/20">
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-bold text-coffee-medium mb-1">Hiệu điện thế (U)</label>
-                            <div class="flex rounded-xl border border-coffee-border bg-white overflow-hidden focus-within:border-copper focus-within:ring-2 focus-within:ring-copper/20">
-                                <input id="input-U-${idx}" type="text" inputmode="decimal" autocomplete="off" placeholder="VD: 0.45"
-                                       class="w-full px-2.5 py-1.5 text-sm font-mono text-coffee-dark bg-transparent outline-none">
-                                <select id="unit-U-${idx}" class="bg-cream-base border-l border-coffee-border px-2 text-xs font-mono font-semibold text-coffee-medium outline-none cursor-pointer">
-                                    <option value="V">V</option>
-                                    <option value="mV">mV</option>
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="input-U-${idx}" class="text-xs font-semibold text-coffee-medium">Hiệu điện thế (U)</label>
+                                <select id="unit-U-${idx}" onchange="handleUnitChange(${idx}, 'UUnit', this.value)"
+                                        class="text-[11px] font-mono bg-cream-base border border-coffee-border rounded px-1.5 py-0.5 text-coffee-dark outline-none focus:border-copper">
+                                    <option value="V" ${trial.UUnit === 'V' ? 'selected' : ''}>V</option>
+                                    <option value="mV" ${trial.UUnit === 'mV' ? 'selected' : ''}>mV</option>
                                 </select>
                             </div>
+                            <input id="input-U-${idx}" type="text" inputmode="decimal" value="${trial.U}" placeholder="VD: 0,48"
+                                   oninput="handleValueInput(${idx}, 'U', this.value)"
+                                   class="w-full px-3 py-1.5 rounded-xl border border-coffee-border bg-white font-mono text-sm text-coffee-dark outline-none focus:border-copper focus:ring-2 focus:ring-copper/20">
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-bold text-coffee-medium mb-1">Dòng điện (I)</label>
-                            <div class="flex rounded-xl border border-coffee-border bg-white overflow-hidden focus-within:border-copper focus-within:ring-2 focus-within:ring-copper/20">
-                                <input id="input-I-${idx}" type="text" inputmode="decimal" autocomplete="off" placeholder="VD: 0.45"
-                                       class="w-full px-2.5 py-1.5 text-sm font-mono text-coffee-dark bg-transparent outline-none">
-                                <select id="unit-I-${idx}" class="bg-cream-base border-l border-coffee-border px-2 text-xs font-mono font-semibold text-coffee-medium outline-none cursor-pointer">
-                                    <option value="mA">mA</option>
-                                    <option value="uA">µA</option>
-                                    <option value="A">A</option>
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="input-I-${idx}" class="text-xs font-semibold text-coffee-medium">Dòng điện (I)</label>
+                                <select id="unit-I-${idx}" onchange="handleUnitChange(${idx}, 'IUnit', this.value)"
+                                        class="text-[11px] font-mono bg-cream-base border border-coffee-border rounded px-1.5 py-0.5 text-coffee-dark outline-none focus:border-copper">
+                                    <option value="mA" ${trial.IUnit === 'mA' ? 'selected' : ''}>mA</option>
+                                    <option value="uA" ${trial.IUnit === 'uA' ? 'selected' : ''}>µA</option>
+                                    <option value="A" ${trial.IUnit === 'A' ? 'selected' : ''}>A</option>
                                 </select>
                             </div>
+                            <input id="input-I-${idx}" type="text" inputmode="decimal" value="${trial.I}" placeholder="VD: 0,48"
+                                   oninput="handleValueInput(${idx}, 'I', this.value)"
+                                   class="w-full px-3 py-1.5 rounded-xl border border-coffee-border bg-white font-mono text-sm text-coffee-dark outline-none focus:border-copper focus:ring-2 focus:ring-copper/20">
                         </div>
                     </div>
 
                     <div id="trial-output-${idx}"></div>
                 `;
-
                 grid.appendChild(card);
-
-                ['E', 'U', 'I'].forEach(field => {
-                    const inp = document.getElementById(`input-${field}-${idx}`);
-                    const sel = document.getElementById(`unit-${field}-${idx}`);
-
-                    inp.addEventListener('input', (e) => {
-                        const sanitized = sanitizeDecimalInput(e.target.value);
-                        if (e.target.value !== sanitized) {
-                            e.target.value = sanitized;
-                        }
-                        trialsState[idx][field] = sanitized;
-                        saveAutosave();
-                        refreshAll(false);
-                    });
-
-                    sel.addEventListener('change', (e) => {
-                        trialsState[idx][`${field}Unit`] = e.target.value;
-                        saveAutosave();
-                        refreshAll(false);
-                    });
-                });
             });
-
-            const noteInput = document.getElementById('session-note-input');
-            if (noteInput) {
-                noteInput.addEventListener('input', (e) => {
-                    sessionNote = e.target.value;
-                    saveAutosave();
-                });
-            }
-
-            syncInputsFromState();
         }
 
-        function syncInputsFromState() {
-            trialsState.forEach((trial, idx) => {
-                const inE = document.getElementById(`input-E-${idx}`);
-                const inU = document.getElementById(`input-U-${idx}`);
-                const inI = document.getElementById(`input-I-${idx}`);
-                if (inE && inE.value !== trial.E) inE.value = trial.E;
-                if (inU && inU.value !== trial.U) inU.value = trial.U;
-                if (inI && inI.value !== trial.I) inI.value = trial.I;
-
-                const seE = document.getElementById(`unit-E-${idx}`);
-                const seU = document.getElementById(`unit-U-${idx}`);
-                const seI = document.getElementById(`unit-I-${idx}`);
-                if (seE) seE.value = trial.EUnit;
-                if (seU) seU.value = trial.UUnit;
-                if (seI) seI.value = trial.IUnit;
-            });
-
-            const noteInput = document.getElementById('session-note-input');
-            if (noteInput && noteInput.value !== sessionNote) {
-                noteInput.value = sessionNote;
+        function handleValueInput(idx, field, rawVal) {
+            const sanitized = sanitizeDecimalInput(rawVal);
+            trialsState[idx][field] = sanitized;
+            const inputEl = document.getElementById(`input-${field}-${idx}`);
+            if (inputEl && inputEl.value !== sanitized) {
+                inputEl.value = sanitized;
             }
+            refreshAll();
         }
 
-        function calcStats(values) {
+        function handleUnitChange(idx, unitField, newUnit) {
+            trialsState[idx][unitField] = newUnit;
+            refreshAll();
+        }
+
+        function computeStats(values) {
             const n = values.length;
-            if (n === 0) return { mean: null, sd: null };
-            const mean = values.reduce((a, b) => a + b, 0) / n;
-            if (n < 2) return { mean, sd: null };
+            if (n === 0) return { mean: null, sd: null, n: 0 };
+            const mean = values.reduce((acc, v) => acc + v, 0) / n;
+            if (n < 2) return { mean, sd: null, n };
             const variance = values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (n - 1);
-            return { mean, sd: Math.sqrt(variance) };
+            return { mean, sd: Math.sqrt(variance), n };
         }
 
         function formatStatPair(stat, decimals, unit) {
@@ -754,230 +702,320 @@
                 return { meanText: '—', sdText: 'SD: —' };
             }
             const meanText = `${stat.mean.toFixed(decimals)} ${unit}`;
-            const sdText = stat.sd !== null ? `SD: ±${stat.sd.toFixed(decimals)} ${unit}` : 'SD: — (cần ≥ 2 lần)';
+            const sdText = stat.sd !== null ? `SD: ±${stat.sd.toFixed(decimals)} ${unit}` : 'SD: — (cần ≥ 2 mẫu)';
             return { meanText, sdText };
         }
 
         function initCharts() {
             const uipCtx = document.getElementById('uipChart').getContext('2d');
+            const rCtx = document.getElementById('rChart').getContext('2d');
+            const labels = ['Lần 1', 'Lần 2', 'Lần 3', 'Lần 4', 'Lần 5'];
+
+            if (uipChart) uipChart.destroy();
+            if (rChart) rChart.destroy();
+
             uipChart = new Chart(uipCtx, {
                 type: 'line',
                 data: {
-                    labels: ['Lần 1', 'Lần 2', 'Lần 3', 'Lần 4', 'Lần 5'],
+                    labels,
                     datasets: [
                         {
-                            label: 'U (V)',
+                            label: 'Hiệu điện thế U (V)',
                             data: [null, null, null, null, null],
                             borderColor: '#C86D3B',
-                            backgroundColor: '#C86D3B',
+                            backgroundColor: 'rgba(200, 109, 59, 0.14)',
+                            borderWidth: 2.5,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
                             tension: 0.25,
+                            spanGaps: true,
                             yAxisID: 'yV'
                         },
                         {
-                            label: 'I (mA)',
+                            label: 'Dòng điện I (mA)',
                             data: [null, null, null, null, null],
                             borderColor: '#455A64',
-                            backgroundColor: '#455A64',
+                            backgroundColor: 'rgba(69, 90, 100, 0.14)',
+                            borderWidth: 2.5,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
                             tension: 0.25,
-                            yAxisID: 'yIP'
+                            spanGaps: true,
+                            yAxisID: 'yImW'
                         },
                         {
-                            label: 'P (mW)',
+                            label: 'Công suất tải P (mW)',
                             data: [null, null, null, null, null],
                             borderColor: '#047857',
-                            backgroundColor: '#047857',
+                            backgroundColor: 'rgba(4, 120, 87, 0.14)',
+                            borderWidth: 2.5,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            borderDash: [5, 4],
                             tension: 0.25,
-                            yAxisID: 'yIP'
+                            spanGaps: true,
+                            yAxisID: 'yImW'
                         }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    spanGaps: true,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                font: { family: 'Inter', size: 12, weight: '600' },
+                                color: '#3E2723'
+                            }
+                        }
+                    },
                     scales: {
+                        x: {
+                            grid: { color: 'rgba(62, 39, 35, 0.06)' },
+                            ticks: { color: '#5D4037', font: { family: 'JetBrains Mono', size: 11 } }
+                        },
                         yV: {
                             type: 'linear',
                             position: 'left',
-                            title: { display: true, text: 'U (V)' },
-                            beginAtZero: true
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'U (V)',
+                                color: '#C86D3B',
+                                font: { family: 'JetBrains Mono', size: 11, weight: 'bold' }
+                            },
+                            grid: { color: 'rgba(200, 109, 59, 0.12)' },
+                            ticks: { color: '#C86D3B', font: { family: 'JetBrains Mono', size: 11 } }
                         },
-                        yIP: {
+                        yImW: {
                             type: 'linear',
                             position: 'right',
-                            title: { display: true, text: 'I (mA) / P (mW)' },
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'I (mA) / P (mW)',
+                                color: '#455A64',
+                                font: { family: 'JetBrains Mono', size: 11, weight: 'bold' }
+                            },
                             grid: { drawOnChartArea: false },
-                            beginAtZero: true
+                            ticks: { color: '#455A64', font: { family: 'JetBrains Mono', size: 11 } }
                         }
                     }
                 }
             });
 
-            const rCtx = document.getElementById('rChart').getContext('2d');
             rChart = new Chart(rCtx, {
                 type: 'bar',
                 data: {
-                    labels: ['Lần 1', 'Lần 2', 'Lần 3', 'Lần 4', 'Lần 5'],
+                    labels,
                     datasets: [
                         {
                             label: 'Nội trở r (Ω)',
                             data: [null, null, null, null, null],
-                            backgroundColor: '#C86D3B',
-                            borderRadius: 6
+                            backgroundColor: 'rgba(200, 109, 59, 0.78)',
+                            borderColor: '#3E2723',
+                            borderWidth: 1.5,
+                            borderRadius: 8
                         }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: { family: 'Inter', size: 12, weight: '600' },
+                                color: '#3E2723'
+                            }
+                        }
+                    },
                     scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#5D4037', font: { family: 'JetBrains Mono', size: 11 } }
+                        },
                         y: {
                             beginAtZero: true,
-                            title: { display: true, text: 'r (Ω)' }
+                            title: {
+                                display: true,
+                                text: 'r (Ω)',
+                                color: '#3E2723',
+                                font: { family: 'JetBrains Mono', size: 11, weight: 'bold' }
+                            },
+                            grid: { color: 'rgba(62, 39, 35, 0.08)' },
+                            ticks: { color: '#3E2723', font: { family: 'JetBrains Mono', size: 11 } }
                         }
                     }
                 }
             });
         }
 
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
+        function refreshAll() {
+            const evaluations = trialsState.map(evaluateTrial);
+            let validCount = 0;
 
-        function renderHistoryList() {
-            const countEl = document.getElementById('history-count');
-            const listEl = document.getElementById('history-list');
-            if (countEl) countEl.textContent = historyState.length;
-            if (!listEl) return;
+            const eList = [];
+            const uList = [];
+            const iList = [];
+            const rList = [];
+            const pList = [];
 
-            if (historyState.length === 0) {
-                listEl.innerHTML = `
-                    <div class="rounded-xl bg-cream-base border border-dashed border-coffee-border p-5 text-center text-xs text-stone-500">
-                        Chưa có đợt đo nào được lưu vào lịch sử. Nhập số liệu rồi bấm <strong>Lưu đợt đo vào lịch sử</strong>.
-                    </div>
-                `;
-                return;
+            const uChartData = [];
+            const iChartData = [];
+            const pChartData = [];
+            const rChartData = [];
+
+            evaluations.forEach((ev, idx) => {
+                const { badge, body } = buildTrialOutputParts(ev);
+                const badgeEl = document.getElementById(`trial-badge-${idx}`);
+                const outEl = document.getElementById(`trial-output-${idx}`);
+                if (badgeEl) badgeEl.innerHTML = badge;
+                if (outEl) outEl.innerHTML = body;
+
+                if (ev.status === 'valid') {
+                    validCount++;
+                    eList.push(ev.E_V);
+                    uList.push(ev.U_V);
+                    iList.push(ev.I_mA);
+                    rList.push(ev.r_ohm);
+                    pList.push(ev.P_mW);
+
+                    uChartData.push(Number(ev.U_V.toFixed(4)));
+                    iChartData.push(Number(ev.I_mA.toFixed(4)));
+                    pChartData.push(Number(ev.P_mW.toFixed(4)));
+                    rChartData.push(Number(ev.r_ohm.toFixed(2)));
+                } else {
+                    uChartData.push(null);
+                    iChartData.push(null);
+                    pChartData.push(null);
+                    rChartData.push(null);
+                }
+            });
+
+            const badgeSummary = document.getElementById('valid-trials-badge');
+            if (badgeSummary) badgeSummary.textContent = `${validCount} / ${TRIAL_COUNT}`;
+
+            const statsMap = [
+                { id: 'E', stat: computeStats(eList), dec: 3, unit: 'V' },
+                { id: 'U', stat: computeStats(uList), dec: 3, unit: 'V' },
+                { id: 'I', stat: computeStats(iList), dec: 3, unit: 'mA' },
+                { id: 'r', stat: computeStats(rList), dec: 2, unit: 'Ω' },
+                { id: 'P', stat: computeStats(pList), dec: 3, unit: 'mW' }
+            ];
+
+            statsMap.forEach(({ id, stat, dec, unit }) => {
+                const { meanText, sdText } = formatStatPair(stat, dec, unit);
+                const meanEl = document.getElementById(`stat-${id}-mean`);
+                const sdEl = document.getElementById(`stat-${id}-sd`);
+                if (meanEl) meanEl.textContent = meanText;
+                if (sdEl) sdEl.textContent = sdText;
+            });
+
+            if (uipChart) {
+                uipChart.data.datasets[0].data = uChartData;
+                uipChart.data.datasets[1].data = iChartData;
+                uipChart.data.datasets[2].data = pChartData;
+                uipChart.update();
             }
 
-            listEl.innerHTML = historyState.map((item) => {
-                const title = item.note && item.note.trim() ? escapeHtml(item.note.trim()) : 'Đợt đo pin bã cà phê';
-                const rAvg = item.summary && item.summary.rMean !== null && item.summary.rMean !== undefined
-                    ? `${Number(item.summary.rMean).toFixed(2)} Ω` : '—';
-                const pAvg = item.summary && item.summary.pMean !== null && item.summary.pMean !== undefined
-                    ? `${Number(item.summary.pMean).toFixed(3)} mW` : '—';
-                const eAvg = item.summary && item.summary.eMean !== null && item.summary.eMean !== undefined
-                    ? `${Number(item.summary.eMean).toFixed(3)} V` : '—';
-                const uAvg = item.summary && item.summary.uMean !== null && item.summary.uMean !== undefined
-                    ? `${Number(item.summary.uMean).toFixed(3)} V` : '—';
-                const validCount = item.summary?.validCount ?? 0;
+            if (rChart) {
+                rChart.data.datasets[0].data = rChartData;
+                rChart.update();
+            }
 
-                return `
-                    <div class="rounded-xl bg-cream-base border border-coffee-border/90 p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <div class="space-y-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-bold text-sm text-coffee-dark">${title}</span>
-                                <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-white border border-coffee-border text-stone-600">
-                                    <i class="fa-regular fa-clock mr-1"></i>${escapeHtml(item.timeLabel || '')}
-                                </span>
-                                <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-copper-soft text-coffee-dark font-semibold">
-                                    ${validCount}/5 hợp lệ
-                                </span>
-                            </div>
-                            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono text-stone-700">
-                                <span>E tb: <strong>${eAvg}</strong></span>
-                                <span>U tb: <strong>${uAvg}</strong></span>
-                                <span>r tb: <strong class="text-copper">${rAvg}</strong></span>
-                                <span>P tb: <strong class="text-emerald-800">${pAvg}</strong></span>
-                            </div>
-                        </div>
+            saveAutosave();
+        }
 
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" onclick="restoreHistoryItem('${item.id}')"
-                                    class="px-3 py-1.5 rounded-lg bg-coffee-dark hover:bg-coffee-medium text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
-                                <i class="fa-solid fa-rotate-left"></i>
-                                <span>Nạp lại</span>
-                            </button>
-                            <button type="button" onclick="deleteHistoryItem('${item.id}')" title="Xóa đợt đo này"
-                                    class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-red-50 text-stone-500 hover:text-red-700 border border-coffee-border text-xs transition cursor-pointer">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+        function syncInputsFromState() {
+            trialsState.forEach((trial, idx) => {
+                const eIn = document.getElementById(`input-E-${idx}`);
+                const uIn = document.getElementById(`input-U-${idx}`);
+                const iIn = document.getElementById(`input-I-${idx}`);
+                const eUn = document.getElementById(`unit-E-${idx}`);
+                const uUn = document.getElementById(`unit-U-${idx}`);
+                const iUn = document.getElementById(`unit-I-${idx}`);
+
+                if (eIn) eIn.value = trial.E;
+                if (uIn) uIn.value = trial.U;
+                if (iIn) iIn.value = trial.I;
+                if (eUn) eUn.value = trial.EUnit;
+                if (uUn) uUn.value = trial.UUnit;
+                if (iUn) iUn.value = trial.IUnit;
+            });
+            const noteEl = document.getElementById('session-note-input');
+            if (noteEl) noteEl.value = sessionNote;
+        }
+
+        function loadSampleTrials() {
+            const samples = [
+                { E: '0,94', EUnit: 'V', U: '0,47', UUnit: 'V', I: '0,47', IUnit: 'mA' },
+                { E: '0,92', EUnit: 'V', U: '0,45', UUnit: 'V', I: '0,45', IUnit: 'mA' },
+                { E: '0,90', EUnit: 'V', U: '0,43', UUnit: 'V', I: '0,43', IUnit: 'mA' },
+                { E: '0,89', EUnit: 'V', U: '0,42', UUnit: 'V', I: '0,42', IUnit: 'mA' },
+                { E: '0,88', EUnit: 'V', U: '0,40', UUnit: 'V', I: '0,40', IUnit: 'mA' }
+            ];
+            trialsState = samples.map((s, idx) => ({ index: idx + 1, ...s }));
+            if (!sessionNote.trim()) {
+                sessionNote = 'Mẫu thử bã cà phê ẩm — Tải R = 1000 Ω';
+            }
+            syncInputsFromState();
+            refreshAll();
+            showToast('Đã nạp 5 lần số liệu mẫu');
+        }
+
+        function clearAllTrials() {
+            trialsState = createEmptyTrials();
+            syncInputsFromState();
+            refreshAll();
+            showToast('Đã xóa trắng bảng nhập số liệu');
         }
 
         function saveCurrentSessionToHistory() {
-            const evaluations = trialsState.map(t => evaluateTrial(t));
-            const validItems = evaluations.filter(e => e.status === 'valid');
-
-            if (validItems.length === 0) {
-                showToast('Cần ít nhất 1 lần đo hợp lệ để lưu vào lịch sử', 'error');
+            const evaluations = trialsState.map(evaluateTrial);
+            const validCount = evaluations.filter(e => e.status === 'valid').length;
+            if (validCount === 0) {
+                showToast('Chưa có lần đo hợp lệ nào để lưu vào lịch sử', 'error');
                 return;
             }
 
-            const sE = calcStats(validItems.map(x => x.E_V));
-            const sU = calcStats(validItems.map(x => x.U_V));
-            const sI = calcStats(validItems.map(x => x.I_mA));
-            const sr = calcStats(validItems.map(x => x.r_ohm));
-            const sP = calcStats(validItems.map(x => x.P_mW));
-
-            const now = new Date();
-            const timeLabel = now.toLocaleString('vi-VN', {
-                day: '2-digit', month: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit', second: '2-digit'
-            });
+            const rVals = evaluations.filter(e => e.status === 'valid').map(e => e.r_ohm);
+            const rMean = computeStats(rVals).mean;
 
             const entry = {
-                id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                timeLabel,
-                note: sessionNote,
-                trials: trialsState.map(t => ({ ...t })),
-                summary: {
-                    validCount: validItems.length,
-                    eMean: sE.mean,
-                    uMean: sU.mean,
-                    iMean: sI.mean,
-                    rMean: sr.mean,
-                    pMean: sP.mean
-                }
+                id: String(Date.now()),
+                savedAt: new Date().toLocaleString('vi-VN'),
+                note: sessionNote.trim() || `Đợt đo #${historyState.length + 1}`,
+                validCount,
+                rMean: rMean !== null ? rMean.toFixed(2) : '—',
+                trials: JSON.parse(JSON.stringify(trialsState))
             };
 
             historyState.unshift(entry);
             persistHistory();
             renderHistoryList();
-            showToast('Đã lưu đợt đo vào lịch sử');
+            showToast(`Đã lưu "${entry.note}" vào lịch sử`);
         }
 
-        function restoreHistoryItem(id) {
+        function loadHistoryEntry(id) {
             const found = historyState.find(item => item.id === id);
-            if (!found || !Array.isArray(found.trials)) return;
-
-            trialsState = found.trials.map((t, idx) => ({
-                index: idx + 1,
-                E: String(t.E ?? ''),
-                EUnit: t.EUnit || 'V',
-                U: String(t.U ?? ''),
-                UUnit: t.UUnit || 'V',
-                I: String(t.I ?? ''),
-                IUnit: t.IUnit || 'mA'
-            }));
+            if (!found) return;
+            trialsState = found.trials.map((t, idx) => ({ index: idx + 1, ...t }));
             sessionNote = found.note || '';
-            saveAutosave();
-            refreshAll(true);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast('Đã nạp lại đợt đo từ lịch sử');
+            syncInputsFromState();
+            refreshAll();
+            showToast(`Đã nạp lại đợt đo: ${found.note}`);
         }
 
-        function deleteHistoryItem(id) {
+        function deleteHistoryEntry(id) {
             historyState = historyState.filter(item => item.id !== id);
             persistHistory();
             renderHistoryList();
-            showToast('Đã xóa đợt đo khỏi lịch sử');
+            showToast('Đã xóa mục khỏi lịch sử');
         }
 
         function clearAllHistory() {
@@ -985,198 +1023,88 @@
             historyState = [];
             persistHistory();
             renderHistoryList();
-            showToast('Đã xóa toàn bộ lịch sử đo');
+            showToast('Đã xóa toàn bộ lịch sử');
         }
 
-        function refreshAll(reSyncInputs = false) {
-            if (reSyncInputs) syncInputsFromState();
+        function renderHistoryList() {
+            const listEl = document.getElementById('history-list');
+            const countEl = document.getElementById('history-count');
+            if (countEl) countEl.textContent = String(historyState.length);
+            if (!listEl) return;
 
-            const evaluations = trialsState.map(t => evaluateTrial(t));
-            const validItems = evaluations.filter(e => e.status === 'valid');
-
-            document.getElementById('valid-trials-badge').textContent = `${validItems.length} / ${TRIAL_COUNT}`;
-
-            evaluations.forEach((ev, idx) => {
-                const { badge, body } = buildTrialOutputParts(ev);
-                document.getElementById(`trial-badge-${idx}`).innerHTML = badge;
-                document.getElementById(`trial-output-${idx}`).innerHTML = body;
-            });
-
-            const sE = calcStats(validItems.map(x => x.E_V));
-            const sU = calcStats(validItems.map(x => x.U_V));
-            const sI = calcStats(validItems.map(x => x.I_mA));
-            const sr = calcStats(validItems.map(x => x.r_ohm));
-            const sP = calcStats(validItems.map(x => x.P_mW));
-
-            const fE = formatStatPair(sE, 3, 'V');
-            const fU = formatStatPair(sU, 3, 'V');
-            const fI = formatStatPair(sI, 3, 'mA');
-            const fr = formatStatPair(sr, 2, 'Ω');
-            const fP = formatStatPair(sP, 3, 'mW');
-
-            document.getElementById('stat-E-mean').textContent = fE.meanText;
-            document.getElementById('stat-E-sd').textContent = fE.sdText;
-            document.getElementById('stat-U-mean').textContent = fU.meanText;
-            document.getElementById('stat-U-sd').textContent = fU.sdText;
-            document.getElementById('stat-I-mean').textContent = fI.meanText;
-            document.getElementById('stat-I-sd').textContent = fI.sdText;
-            document.getElementById('stat-r-mean').textContent = fr.meanText;
-            document.getElementById('stat-r-sd').textContent = fr.sdText;
-            document.getElementById('stat-P-mean').textContent = fP.meanText;
-            document.getElementById('stat-P-sd').textContent = fP.sdText;
-
-            const tbody = document.getElementById('summary-table-body');
-            tbody.innerHTML = evaluations.map((ev, idx) => {
-                if (ev.status !== 'valid') {
-                    return `
-                        <tr class="text-stone-400">
-                            <td class="py-2.5 px-3.5 font-bold text-coffee-dark">Lần ${idx + 1}</td>
-                            <td class="py-2.5 px-3.5">1000 Ω</td>
-                            <td class="py-2.5 px-3.5">—</td>
-                            <td class="py-2.5 px-3.5">—</td>
-                            <td class="py-2.5 px-3.5">—</td>
-                            <td class="py-2.5 px-3.5">—</td>
-                            <td class="py-2.5 px-3.5">—</td>
-                            <td class="py-2.5 px-3.5">${ev.message}</td>
-                        </tr>
-                    `;
-                }
-                const checkText = ev.crossCheck
-                    ? `${ev.crossCheck.uCalcV.toFixed(3)} V (${ev.crossCheck.diffPct.toFixed(1)}%)`
-                    : '—';
-                return `
-                    <tr>
-                        <td class="py-2.5 px-3.5 font-bold text-coffee-dark">Lần ${idx + 1}</td>
-                        <td class="py-2.5 px-3.5">1000 Ω</td>
-                        <td class="py-2.5 px-3.5">${ev.E_V.toFixed(3)}</td>
-                        <td class="py-2.5 px-3.5">${ev.U_V.toFixed(3)}</td>
-                        <td class="py-2.5 px-3.5">${ev.I_mA.toFixed(3)}</td>
-                        <td class="py-2.5 px-3.5 font-bold text-copper">${ev.r_ohm.toFixed(2)}</td>
-                        <td class="py-2.5 px-3.5 font-bold text-emerald-800">${ev.P_mW.toFixed(3)}</td>
-                        <td class="py-2.5 px-3.5">${checkText}</td>
-                    </tr>
-                `;
-            }).join('');
-
-            const tfoot = document.getElementById('summary-table-foot');
-            tfoot.innerHTML = `
-                <tr class="font-bold text-coffee-dark">
-                    <td class="py-2.5 px-3.5" colspan="2">Trung bình (n = ${validItems.length})</td>
-                    <td class="py-2.5 px-3.5">${sE.mean !== null ? sE.mean.toFixed(3) : '—'}</td>
-                    <td class="py-2.5 px-3.5">${sU.mean !== null ? sU.mean.toFixed(3) : '—'}</td>
-                    <td class="py-2.5 px-3.5">${sI.mean !== null ? sI.mean.toFixed(3) : '—'}</td>
-                    <td class="py-2.5 px-3.5 text-copper">${sr.mean !== null ? sr.mean.toFixed(2) : '—'}</td>
-                    <td class="py-2.5 px-3.5 text-emerald-800">${sP.mean !== null ? sP.mean.toFixed(3) : '—'}</td>
-                    <td class="py-2.5 px-3.5">—</td>
-                </tr>
-                <tr class="text-stone-600">
-                    <td class="py-2 px-3.5" colspan="2">Độ lệch chuẩn SD</td>
-                    <td class="py-2 px-3.5">${sE.sd !== null ? '±' + sE.sd.toFixed(3) : '—'}</td>
-                    <td class="py-2 px-3.5">${sU.sd !== null ? '±' + sU.sd.toFixed(3) : '—'}</td>
-                    <td class="py-2 px-3.5">${sI.sd !== null ? '±' + sI.sd.toFixed(3) : '—'}</td>
-                    <td class="py-2 px-3.5">${sr.sd !== null ? '±' + sr.sd.toFixed(2) : '—'}</td>
-                    <td class="py-2 px-3.5">${sP.sd !== null ? '±' + sP.sd.toFixed(3) : '—'}</td>
-                    <td class="py-2 px-3.5">—</td>
-                </tr>
-            `;
-
-            if (uipChart && rChart) {
-                uipChart.data.datasets[0].data = evaluations.map(e => e.status === 'valid' ? Number(e.U_V.toFixed(4)) : null);
-                uipChart.data.datasets[1].data = evaluations.map(e => e.status === 'valid' ? Number(e.I_mA.toFixed(4)) : null);
-                uipChart.data.datasets[2].data = evaluations.map(e => e.status === 'valid' ? Number(e.P_mW.toFixed(4)) : null);
-                uipChart.update('none');
-
-                rChart.data.datasets[0].data = evaluations.map(e => e.status === 'valid' ? Number(e.r_ohm.toFixed(2)) : null);
-                rChart.update('none');
+            if (historyState.length === 0) {
+                listEl.innerHTML = `<div class="rounded-xl border border-dashed border-coffee-border p-5 text-center text-xs text-stone-500">Chưa có đợt đo nào được lưu.</div>`;
+                return;
             }
-        }
 
-        function clearSingleTrial(idx) {
-            trialsState[idx] = {
-                index: idx + 1,
-                E: '',
-                EUnit: 'V',
-                U: '',
-                UUnit: 'V',
-                I: '',
-                IUnit: 'mA'
-            };
-            saveAutosave();
-            refreshAll(true);
-            showToast(`Đã xóa Lần ${idx + 1}`);
-        }
-
-        function clearAllTrials() {
-            trialsState = createEmptyTrials();
-            sessionNote = '';
-            saveAutosave();
-            refreshAll(true);
-            showToast('Đã xóa trắng toàn bộ 5 lần đo');
-        }
-
-        function loadSampleTrials() {
-            const samples = [
-                { E: '0.910', EUnit: 'V', U: '0.420', UUnit: 'V', I: '0.420', IUnit: 'mA' },
-                { E: '0.905', EUnit: 'V', U: '0.415', UUnit: 'V', I: '0.415', IUnit: 'mA' },
-                { E: '0.898', EUnit: 'V', U: '0.410', UUnit: 'V', I: '0.410', IUnit: 'mA' },
-                { E: '0.892', EUnit: 'V', U: '0.405', UUnit: 'V', I: '0.405', IUnit: 'mA' },
-                { E: '0.885', EUnit: 'V', U: '0.400', UUnit: 'V', I: '0.400', IUnit: 'mA' }
-            ];
-            trialsState = samples.map((s, idx) => ({ index: idx + 1, ...s }));
-            sessionNote = 'Mẫu thử nghiệm chuẩn';
-            saveAutosave();
-            refreshAll(true);
-            showToast('Đã nạp 5 lần đo mẫu');
+            listEl.innerHTML = historyState.map(item => `
+                <div class="rounded-xl bg-cream-base border border-coffee-border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-sm text-coffee-dark">${item.note}</div>
+                        <div class="text-xs font-mono text-stone-600 mt-0.5">
+                            ${item.savedAt} • Hợp lệ: <strong>${item.validCount}/5</strong> • r trung bình: <strong class="text-copper">${item.rMean} Ω</strong>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 self-end sm:self-auto">
+                        <button type="button" onclick="loadHistoryEntry('${item.id}')"
+                                class="px-3 py-1.5 rounded-lg bg-copper hover:bg-copper-hover text-white text-xs font-semibold cursor-pointer">
+                            Nạp lại
+                        </button>
+                        <button type="button" onclick="deleteHistoryEntry('${item.id}')"
+                                class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
         }
 
         function exportCSV() {
-            const evaluations = trialsState.map(t => evaluateTrial(t));
             const rows = [
-                ['Lan_do', 'R_Ohm', 'E_V', 'U_V', 'I_mA', 'r_Ohm', 'P_mW', 'Ghi_chu_mau', 'Trang_thai']
+                ['Lan_do', 'E_nhap', 'Don_vi_E', 'U_nhap', 'Don_vi_U', 'I_nhap', 'Don_vi_I', 'E_V', 'U_V', 'I_mA', 'r_Ohm', 'P_mW']
             ];
-            evaluations.forEach((ev, idx) => {
+            trialsState.forEach((t, idx) => {
+                const ev = evaluateTrial(t);
                 if (ev.status === 'valid') {
                     rows.push([
-                        idx + 1,
-                        FIXED_LOAD_OHM,
-                        ev.E_V.toFixed(4),
-                        ev.U_V.toFixed(4),
-                        ev.I_mA.toFixed(4),
-                        ev.r_ohm.toFixed(2),
-                        ev.P_mW.toFixed(4),
-                        `"${(sessionNote || '').replace(/"/g, '""')}"`,
-                        'Hop_le'
+                        idx + 1, t.E, t.EUnit, t.U, t.UUnit, t.I, t.IUnit,
+                        ev.E_V.toFixed(4), ev.U_V.toFixed(4), ev.I_mA.toFixed(4),
+                        ev.r_ohm.toFixed(2), ev.P_mW.toFixed(4)
                     ]);
                 } else {
-                    rows.push([idx + 1, FIXED_LOAD_OHM, '', '', '', '', '', `"${(sessionNote || '').replace(/"/g, '""')}"`, ev.message]);
+                    rows.push([idx + 1, t.E, t.EUnit, t.U, t.UUnit, t.I, t.IUnit, '', '', '', '', '']);
                 }
             });
-            const csvContent = rows.map(r => r.join(',')).join('\n');
+
+            const csvContent = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'pin_ba_ca_phe_Cu_Zn_5_lan_do.csv';
+            a.download = `pin_ba_ca_phe_R1000_${new Date().toISOString().slice(0, 10)}.csv`;
             a.click();
             URL.revokeObjectURL(url);
             showToast('Đã xuất file CSV');
         }
 
         function copyReportText() {
-            const evaluations = trialsState.map(t => evaluateTrial(t));
-            const validItems = evaluations.filter(e => e.status === 'valid');
-            const sr = calcStats(validItems.map(x => x.r_ohm));
-            const sP = calcStats(validItems.map(x => x.P_mW));
             const lines = [
-                'BÁO CÁO ĐO PIN ĐIỆN HÓA BÃ CÀ PHÊ (Cu–Zn) — R = 1000 Ω',
-                sessionNote ? `Mẫu/Ghi chú: ${sessionNote}` : null,
-                `Số lần đo hợp lệ: ${validItems.length}/5`,
-                `Nội trở trung bình r: ${sr.mean !== null ? sr.mean.toFixed(2) + ' Ω' : '—'}`,
-                `Công suất trung bình P: ${sP.mean !== null ? sP.mean.toFixed(3) + ' mW' : '—'}`
-            ].filter(Boolean);
-            navigator.clipboard.writeText(lines.join('\n'))
-                .then(() => showToast('Đã sao chép báo cáo vào bộ nhớ tạm'))
-                .catch(() => showToast('Không thể sao chép tự động', 'error'));
+                `BÁO CÁO ĐO PIN ĐIỆN HÓA BÃ CÀ PHÊ (Cu–Zn) — R = 1000 Ω`,
+                `Ghi chú: ${sessionNote.trim() || 'Không có'}`
+            ];
+            trialsState.forEach((t, idx) => {
+                const ev = evaluateTrial(t);
+                if (ev.status === 'valid') {
+                    lines.push(`Lần ${idx + 1}: E=${ev.E_V.toFixed(3)}V, U=${ev.U_V.toFixed(3)}V, I=${ev.I_mA.toFixed(3)}mA -> r=${ev.r_ohm.toFixed(2)}Ω, P=${ev.P_mW.toFixed(3)}mW`);
+                } else {
+                    lines.push(`Lần ${idx + 1}: Chưa đủ/chưa hợp lệ`);
+                }
+            });
+            navigator.clipboard?.writeText(lines.join('\n')).then(() => {
+                showToast('Đã sao chép báo cáo vào clipboard');
+            }).catch(() => {
+                showToast('Không thể truy cập clipboard', 'error');
+            });
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -1185,7 +1113,17 @@
             initTrialsGrid();
             initCharts();
             renderHistoryList();
-            refreshAll(false);
+
+            const noteInput = document.getElementById('session-note-input');
+            if (noteInput) {
+                noteInput.value = sessionNote;
+                noteInput.addEventListener('input', (e) => {
+                    sessionNote = e.target.value;
+                    saveAutosave();
+                });
+            }
+
+            refreshAll();
         });
     </script>
 </body>
